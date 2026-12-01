@@ -217,7 +217,7 @@ private extension AppCardCollectionViewCell
             {
                 // We're showing all screenshots initially, so make sure they're centered.
                 
-                let insetWidth = (layoutEnvironment.container.effectiveContentSize.width - contentWidth) / 2.0
+                let insetWidth = max(0, (layoutEnvironment.container.effectiveContentSize.width - contentWidth) / 2.0)
                 group.contentInsets.leading = (insetWidth - 1).rounded(.down) // Subtract 1 to avoid overflowing/clipping
             }
             

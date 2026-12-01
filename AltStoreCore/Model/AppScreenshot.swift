@@ -101,7 +101,14 @@ public class AppScreenshot: NSManagedObject, Fetchable, Decodable
 public extension AppScreenshot
 {
     var aspectRatio: CGSize {
-        return self.size ?? AppScreenshot.defaultAspectRatio
+        // Sources may report zero-sized screenshots. A 0x0 aspect ratio
+        // produces NaN layout values downstream (e.g. AppCard's
+        // screenshot carousel), which iOS 27's compositional layout
+        // rejects with an exception, so fall back to the default.
+        guard let size = self.size, size.width > 0, size.height > 0 else {
+            return AppScreenshot.defaultAspectRatio
+        }
+        return size
     }
 }
 
