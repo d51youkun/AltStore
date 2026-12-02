@@ -172,7 +172,10 @@ private extension AppCardCollectionViewCell
                     }
                 }
                 
-                let screenshotWidth = (layoutEnvironment.container.effectiveContentSize.height * (aspectRatio.width / aspectRatio.height)).rounded(.up) // Round to ensure we over-estimate contentWidth.
+                let rawScreenshotWidth = layoutEnvironment.container.effectiveContentSize.height * (aspectRatio.width / aspectRatio.height)
+                // A non-finite width (pathological aspect ratio in a
+                // source) would poison contentWidth with NaN below.
+                let screenshotWidth = rawScreenshotWidth.isFinite ? rawScreenshotWidth.rounded(.up) : 0 // Round to ensure we over-estimate contentWidth.
                 
                 let totalContentWidth = contentWidth + (screenshotWidth + minimumItemSpacing)
                 if totalContentWidth > layoutEnvironment.container.effectiveContentSize.width
@@ -217,7 +220,12 @@ private extension AppCardCollectionViewCell
             {
                 // We're showing all screenshots initially, so make sure they're centered.
                 
-                let insetWidth = max(0, (layoutEnvironment.container.effectiveContentSize.width - contentWidth) / 2.0)
+                // A NaN contentWidth here would make the group's
+                // contentInsets NaN, which iOS 27's compositional
+                // layout throws on ("group cannot fit even a single
+                // item"), so sanitize before computing the inset.
+                let safeContentWidth = contentWidth.isFinite ? contentWidth : 0
+                let insetWidth = max(0, (layoutEnvironment.container.effectiveContentSize.width - safeContentWidth) / 2.0)
                 group.contentInsets.leading = (insetWidth - 1).rounded(.down) // Subtract 1 to avoid overflowing/clipping
             }
             

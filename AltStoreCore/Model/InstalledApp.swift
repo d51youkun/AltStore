@@ -368,6 +368,13 @@ public extension InstalledApp
     }
     
     var isUpdateAvailable: Bool {
+        // AltContainerPlus: never offer an update for the store itself.
+        // Inside the container the store cannot install onto the device
+        // (upstream's own release note says a self-update requires a
+        // manual reinstall via AltServer), so the prompt could only
+        // fail. The builtin store is kept current through AltContainer
+        // updates instead.
+        if self.bundleIdentifier == Bundle.main.bundleIdentifier { return false }
         guard let storeApp = self.storeApp, let latestVersion = storeApp.latestSupportedVersion else { return false }
         guard !storeApp.isPledgeRequired || storeApp.isPledged else { return false }
         
