@@ -373,8 +373,10 @@ public extension InstalledApp
         // (upstream's own release note says a self-update requires a
         // manual reinstall via AltServer), so the prompt could only
         // fail. The builtin store is kept current through AltContainer
-        // updates instead.
-        if self.bundleIdentifier == Bundle.main.bundleIdentifier { return false }
+        // updates instead. Compare against the literal bundle ID:
+        // inside LiveContainer, Bundle.main is the host app, not the
+        // store, so a Bundle.main comparison never matches.
+        if self.bundleIdentifier == "com.rileytestut.AltStore" { return false }
         guard let storeApp = self.storeApp, let latestVersion = storeApp.latestSupportedVersion else { return false }
         guard !storeApp.isPledgeRequired || storeApp.isPledged else { return false }
         
